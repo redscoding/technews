@@ -35,7 +35,6 @@
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       color: var(--text-main);
       background-color: var(--bg-base);
-      /* 清冷金屬光澤 + 精密實驗室網格 */
       background-image:
         radial-gradient(circle at 10% 5%, rgba(0, 200, 255, 0.14), transparent 36%),
         radial-gradient(circle at 90% 10%, rgba(79, 70, 229, 0.10), transparent 38%),
@@ -186,6 +185,37 @@
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    /* AI 趨勢簡報卡片 */
+    .trend-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.55));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-highlight);
+      box-shadow:
+        0 8px 24px -8px rgba(2, 132, 199, 0.16),
+        0 0 0 1px rgba(0, 200, 255, 0.35),
+        inset 0 1px 0 #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.35rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .trend-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #0369a1;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+
+    .trend-body {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #1e293b;
+      white-space: pre-line;
     }
 
     /* 控制區：第一層 Lab 分類 + 第二層 News 類型 */
@@ -409,6 +439,9 @@
         padding: 1.15rem 1.1rem;
         border-radius: 16px;
       }
+      .trend-card {
+        padding: 0.95rem 1.05rem;
+      }
       .news-card {
         padding: 1rem 1.05rem;
         border-radius: 14px;
@@ -433,6 +466,11 @@
     </header>
 
     <div id="statusBanner"></div>
+
+    <section class="trend-card" id="trendCard" style="display: none;">
+      <div class="trend-label">AI TREND BRIEFING // WORKERS AI</div>
+      <div class="trend-body" id="trendBody"></div>
+    </section>
 
     <section class="controls">
       <!-- 第一層：各家實驗室 / 組織 -->
@@ -472,6 +510,14 @@
         document.getElementById("updatedAt").textContent =
           `${healthy}/${total} LABS · ${updatedDate.toLocaleString("zh-TW", { hour12: false })}`;
 
+        const trendCard = document.getElementById("trendCard");
+        if (data.trendSummary) {
+          document.getElementById("trendBody").textContent = data.trendSummary;
+          trendCard.style.display = "block";
+        } else {
+          trendCard.style.display = "none";
+        }
+
         if (errors.length > 0) {
           banner.innerHTML = `
             <div class="alert-banner alert-warn">
@@ -489,6 +535,7 @@
         renderList();
       } catch (err) {
         document.getElementById("updatedAt").textContent = "SERVICE ERROR";
+        document.getElementById("trendCard").style.display = "none";
         banner.innerHTML = `
           <div class="alert-banner alert-error">
             <div class="alert-header">
